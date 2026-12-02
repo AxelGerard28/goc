@@ -33,8 +33,11 @@ const NAV: { id: Section; label: string; path: string }[] = [
 function ecoindexBadge(ctx: RenderContext): SafeHtml | string {
   const eco = ctx.site.ecoindex;
   if (!eco) return '';
+  // ecoindex.fr redirige vers la dernière mesure de l'URL donnée.
+  const href = eco.url ?? (ctx.site.url ? `https://bff.ecoindex.fr/redirect/?url=${encodeURIComponent(ctx.site.url)}` : undefined);
+  if (!href) return '';
   const grade = eco.grade;
-  return html`<a class="ecoindex" href="${eco.url}"><span class="ecoindex__label">EcoIndex</span><span class="ecoindex__grade ecoindex__grade--${grade ? grade.toLowerCase() : 'none'}">${grade ?? 'Voir'}</span><span class="sr-only">${grade ? `, note ${grade} : voir` : ' : voir'} le détail de la mesure sur ecoindex.fr</span></a>`;
+  return html`<a class="ecoindex" href="${href}"><span class="ecoindex__label">EcoIndex</span><span class="ecoindex__grade ecoindex__grade--${grade ? grade.toLowerCase() : 'none'}">${grade ?? 'Voir'}</span><span class="sr-only">${grade ? `, note ${grade} : voir` : ' : voir'} le détail de la mesure sur ecoindex.fr</span></a>`;
 }
 
 /** Open Graph et Twitter : aperçu riche quand une page est partagée. Nécessite l'URL publique (site.yaml). */
@@ -105,8 +108,8 @@ ${page.main}
 <footer class="site-footer">
   <div class="container site-footer__inner">
     ${page.footer ?? html`<p>Fiches écrites par la promo ${site.promo} · ${site.school}</p>`}
-    <p><a href="${ctx.url('auteurs/')}">À propos</a> · Contenu sous licence <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></p>
     ${ecoindexBadge(ctx)}
+    <p><a href="${ctx.url('auteurs/')}">À propos</a> · Contenu sous licence <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></p>
   </div>
 </footer>
 ${ctx.mode === 'development' ? html`<script type="module" src="/__goc/live-reload.js"></script>` : ''}

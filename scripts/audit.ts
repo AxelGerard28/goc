@@ -12,7 +12,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { loadConfig } from '../src/config.ts';
 import { listHtmlFiles } from '../src/build.ts';
 import { createStaticServer } from '../src/server.ts';
-import { ecoindex } from './ecoindex.ts';
+import { checkBadgeGrade, ecoindex } from './ecoindex.ts';
 import { loadSite } from '../src/content/site.ts';
 import { Diagnostics } from '../src/errors.ts';
 import { join } from 'node:path';
@@ -33,7 +33,7 @@ pages.push(`${config.basePath}recherche/?q=strategie`);
 const browser = await chromium.launch();
 const failures: string[] = [];
 const rows: string[] = [];
-let worstGrade = 'A';
+let homeGrade: string | undefined;
 
 try {
   for (const path of pages) {
@@ -63,7 +63,7 @@ try {
 
     const kb = bytes / 1024;
     const eco = ecoindex(dom, requests, kb);
-    if (GRADES.indexOf(eco.grade) > GRADES.indexOf(worstGrade)) worstGrade = eco.grade;
+    if (path === '/') homeGrade = eco.grade;
     rows.push(`${path.padEnd(32)} ${kb.toFixed(0).padStart(5)} Ko ${String(requests).padStart(3)} req ${String(dom).padStart(4)} nœuds  EcoIndex ${eco.score} (${eco.grade})  axe : ${blocking.length} bloquant(s), ${minor.length} mineur(s)`);
 
     for (const v of blocking) failures.push(`${path} : [axe ${v.impact}] ${v.id} : ${v.help} (${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')})`);
@@ -82,12 +82,12 @@ try {
 
 console.log(rows.join('\n'));
 
-// Le badge du pied de page ne doit pas afficher une note meilleure que la pire page mesurée.
+// Le badge reprend la note d'ecoindex.fr, qui mesure la page d'accueil : il ne doit pas annoncer mieux qu'elle.
 const shown = (await loadSite(join(config.contentDir, 'site.yaml'), new Diagnostics()))?.config.ecoindex?.grade;
-if (shown && GRADES.indexOf(shown) < GRADES.indexOf(worstGrade)) {
-  failures.push(`badge EcoIndex : site.yaml affiche ${shown}, mais la page la moins bien notée obtient ${worstGrade}`);
-} else if (shown) {
-  console.log(`✔ badge EcoIndex : ${shown} (pire page mesurée : ${worstGrade})`);
+if (shown && homeGrade) {
+  const error = checkBadgeGrade(shown, homeGrade);
+  if (error) failures.push(error);
+  else console.log(`✔ badge EcoIndex : ${shown} (page d’accueil mesurée : ${homeGrade})`);
 }
 if (failures.length) {
   for (const f of failures) console.error(`✖ ${f}`);

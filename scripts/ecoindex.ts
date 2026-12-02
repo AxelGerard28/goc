@@ -22,3 +22,15 @@ export function ecoindex(domNodes: number, requests: number, sizeKb: number): { 
   const grade = score > 80 ? 'A' : score > 70 ? 'B' : score > 55 ? 'C' : score > 40 ? 'D' : score > 25 ? 'E' : score > 10 ? 'F' : 'G';
   return { score, grade };
 }
+
+const GRADE_ORDER = 'ABCDEFG';
+
+/**
+ * Le badge affiche la note d'ecoindex.fr, qui mesure l'URL du site, donc la page d'accueil.
+ * Renvoie une erreur si le badge annonce mieux que la mesure locale de cette page.
+ */
+export function checkBadgeGrade(shown: string, homeGrade: string): string | undefined {
+  return GRADE_ORDER.indexOf(shown) < GRADE_ORDER.indexOf(homeGrade)
+    ? `badge EcoIndex : site.yaml affiche ${shown}, mais la page d’accueil obtient ${homeGrade} en mesure locale`
+    : undefined;
+}

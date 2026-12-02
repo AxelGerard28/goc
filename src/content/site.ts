@@ -21,7 +21,8 @@ const siteSchema = z.strictObject({
   /** Badge EcoIndex du pied de page : lien vers la mesure sur ecoindex.fr et note affichée. */
   ecoindex: z
     .strictObject({
-      url: z.url({ error: 'ecoindex.url doit être une URL' }),
+      /** Facultatif : par défaut, dernière mesure ecoindex.fr de l'url du site. */
+      url: z.url({ error: 'ecoindex.url doit être une URL' }).optional(),
       grade: z.enum(['A', 'B', 'C', 'D', 'E', 'F', 'G'], { error: () => 'ecoindex.grade doit être une lettre de A à G' }).optional(),
     })
     .optional(),

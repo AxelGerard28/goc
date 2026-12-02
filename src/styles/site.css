@@ -102,6 +102,14 @@ main:focus { outline: none; }
 .site-footer { border-top: 1px solid var(--line); font-size: .875rem; color: var(--muted); }
 .site-footer a { color: var(--muted); }
 .site-footer__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; }
+/* Sur grand écran : badge EcoIndex centré entre les deux mentions, quelle que soit leur longueur. */
+@media (max-width: 63.99em) {
+  .site-footer__inner:has(.ecoindex) { flex-direction: column; text-align: center; }
+}
+@media (min-width: 64em) {
+  .site-footer__inner:has(.ecoindex) { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .site-footer__inner:has(.ecoindex) > :last-child { justify-self: end; text-align: right; }
+}
 
 /* Badge EcoIndex : rectangle en deux parties, aux couleurs et polices du site */
 .site-footer .ecoindex {

@@ -30,6 +30,16 @@ test('le pied de page affiche le badge EcoIndex : lien rectangulaire avec la not
   assert.match(badge, /<span class="sr-only">, note B : voir le détail de la mesure sur ecoindex\.fr<\/span>/);
 });
 
+test('sans ecoindex.url, le badge pointe vers la dernière mesure ecoindex.fr de l’url du site', () => {
+  const out = layout(ctx({ url: 'https://coda-dijon.github.io/goc/', ecoindex: { grade: 'A' } }), page);
+  assert.match(out, /<a class="ecoindex" href="https:\/\/bff\.ecoindex\.fr\/redirect\/\?url=https%3A%2F%2Fcoda-dijon\.github\.io%2Fgoc%2F">/);
+  assert.match(out, /ecoindex__grade--a">A</);
+});
+
+test('sans ecoindex.url ni url du site, pas de badge (aucune mesure à montrer)', () => {
+  assert.ok(!layout(ctx({ ecoindex: { grade: 'A' } }), page).includes('class="ecoindex'));
+});
+
 test('sans note renseignée, le badge invite à consulter la mesure', () => {
   const out = layout(ctx({ ecoindex: { url: 'https://www.ecoindex.fr/' } }), page);
   assert.match(out, /<span class="ecoindex__grade ecoindex__grade--none">Voir<\/span>/);

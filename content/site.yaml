@@ -7,12 +7,9 @@ description: >-
   problème, solution, diagramme UML et code en TypeScript, Java, C# et Python.
 
 # Adresse publique du site, avec le / final (balises Open Graph, lien canonique).
-# ⚠ À vérifier : déduite du modèle de Codemon (coda-dijon.github.io/<dépôt>/).
 url: "https://coda-dijon.github.io/goc/"
 
-# URL du dépôt GitHub (ex. https://github.com/<organisation>/<depot>).
-# Laissez vide tant que le dépôt n'existe pas : le bloc « Proposer une contribution » est alors masqué.
-repository: ""
+repository: "https://github.com/Coda-Dijon/goc"
 
 # Bloc « Par où commencer » de l'accueil.
 start_path:
@@ -33,8 +30,8 @@ mentors:
     role: "[Rôle, ex. Responsable pédagogique, Coda Dijon]"
 
 # Badge EcoIndex du pied de page.
-#   url   : page de résultat de la mesure (⚠ à remplacer par l'URL de votre mesure sur ecoindex.fr)
-#   grade : note affichée, de A à G (npm run audit signale si elle est meilleure que la mesure locale)
+#   url   : facultatif. Par défaut, le badge mène à la dernière mesure ecoindex.fr de l'`url` du site (plus haut).
+#   grade : note affichée, de A à G : celle d'ecoindex.fr pour l'url du site
+#           (npm run audit échoue si elle est meilleure que la mesure locale de la page d'accueil).
 ecoindex:
-  url: "https://www.ecoindex.fr/"
-  grade: B
+  grade: A
