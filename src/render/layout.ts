@@ -105,7 +105,7 @@ ${page.main}
 <footer class="site-footer">
   <div class="container site-footer__inner">
     ${page.footer ?? html`<p>Fiches écrites par la promo ${site.promo} · ${site.school}</p>`}
-    <p>Inspiré par <a href="https://refactoring.guru/fr/design-patterns">refactoring.guru</a> · <a href="${ctx.url('auteurs/')}">À propos</a> · Contenu sous licence <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></p>
+    <p><a href="${ctx.url('auteurs/')}">À propos</a> · Contenu sous licence <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></p>
     ${ecoindexBadge(ctx)}
   </div>
 </footer>

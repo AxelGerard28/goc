@@ -145,7 +145,7 @@ export function renderGof(ctx: RenderContext): string {
       ${items.map(detail)}
     </div>
   </div>
-  <p class="credit">Classification issue de <cite>Design Patterns</cite> (Gamma, Helm, Johnson, Vlissides). Fiches inspirées par <a href="https://refactoring.guru/fr/design-patterns">refactoring.guru</a>.</p>
+  <p class="credit">Classification issue de <cite>Design Patterns</cite> (Gamma, Helm, Johnson, Vlissides).</p>
 </div>`;
 
   return layout(ctx, {

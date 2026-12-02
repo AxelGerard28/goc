@@ -34,7 +34,7 @@ export function renderHome(ctx: RenderContext): string {
   <div class="home-hero">
     <div class="home-hero__text">
       ${pill('Knowledge Base · Gang of Four')}
-      <h1 class="display">${patterns.length} patterns.<br>${families.length} familles.<br><span class="text-accent">Un vocabulaire commun.</span></h1>
+      <h1 class="display"><span class="nowrap">${patterns.length} patterns.</span> <span class="nowrap">${families.length} familles.</span><br><span class="text-accent">Un vocabulaire commun.</span></h1>
     </div>
     <div class="filters" role="group" aria-label="Filtrer par famille" data-filters hidden>
       <button type="button" class="filter" data-family="all" aria-pressed="true">Toutes · ${patterns.length}</button>

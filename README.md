@@ -1,5 +1,9 @@
 # Gang of Coda (GoC_)
 
+[![CI](https://github.com/Coda-Dijon/goc/actions/workflows/ci.yml/badge.svg)](https://github.com/Coda-Dijon/goc/actions/workflows/ci.yml)
+[![Déploiement](https://github.com/Coda-Dijon/goc/actions/workflows/deploy.yml/badge.svg)](https://github.com/Coda-Dijon/goc/actions/workflows/deploy.yml)
+[![Made with Claude](https://img.shields.io/badge/Made%20with-Claude-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
+
 ![Gang of Coda : les 22 design patterns du Gang of Four expliqués par les étudiant·es de Coda Dijon, avec un aperçu de la fiche Strategy sur mobile](public/social-preview.png)
 
 Base de connaissances sur les 22 design patterns du Gang of Four, écrite en Markdown par les étudiant·es de Coda Dijon, et générée en **site 100 % statique** par un générateur maison en **TypeScript 7**.
@@ -48,4 +52,4 @@ Le build valide **tout** le contenu avant d'écrire quoi que ce soit, puis affic
 
 ## Crédits
 
-Classification issue de *Design Patterns* (Gamma, Helm, Johnson, Vlissides, 1994). Forme des fiches inspirée par [refactoring.guru](https://refactoring.guru/fr/design-patterns).
+Classification issue de *Design Patterns* (Gamma, Helm, Johnson, Vlissides, 1994).

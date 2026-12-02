@@ -63,3 +63,7 @@ test('balises Open Graph et Twitter : URL absolue de la page et visuel de partag
 test('sans URL publique configurée, pas de balises Open Graph (une image OG doit être absolue)', () => {
   assert.ok(!layout(ctx(), page).includes('og:image'));
 });
+
+test('le pied de page ne mentionne plus « Inspiré par refactoring.guru »', () => {
+  assert.ok(!/nspiré/.test(layout(ctx(), page)));
+});

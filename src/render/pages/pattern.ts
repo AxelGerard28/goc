@@ -103,8 +103,7 @@ export function renderPattern(ctx: RenderContext, p: Pattern, body: RenderedMark
   </div>
 </div>`;
 
-  const footer = html`<p>Fiche rédigée par ${authors.length ? authorList(ctx, authors) : 'la promo'} · ${ctx.site.school}</p>
-    ${p.source ? html`<p>Inspirée par <a href="${p.source}">refactoring.guru</a></p>` : ''}`;
+  const footer = html`<p>Fiche rédigée par ${authors.length ? authorList(ctx, authors) : 'la promo'} · ${ctx.site.school}</p>`;
 
   const banner = p.status === 'draft'
     ? html`<p class="draft-banner" role="note">Brouillon : cette fiche n’est visible qu’en développement et ne sera pas publiée.</p>`
