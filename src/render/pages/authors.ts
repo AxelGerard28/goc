@@ -2,7 +2,7 @@ import { html, type SafeHtml } from '../html.ts';
 import { layout } from '../layout.ts';
 import type { RenderContext } from '../context.ts';
 import type { Author } from '../../content/authors.ts';
-import { familyClass, pill } from '../components.ts';
+import { familyClass, pill, schoolName } from '../components.ts';
 
 const silhouette = html`<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="22" cy="16" r="8"/><path d="M7 39c2-8 8-12 15-12s13 4 15 12"/></svg>`;
 
@@ -48,7 +48,7 @@ export function renderAuthors(ctx: RenderContext): string {
       <h1 id="titre-auteurs" class="display display--lg">Gang of Four, 1994.<br><mark class="highlight">Gang of Coda</mark>, ${site.promo}.</h1>
     </div>
     <div class="about-hero__side">
-      <p class="lead">Les fiches de ce site ont été écrites, codées et relues par les étudiantes et étudiants de la promo ${site.promo} de ${site.school}. Une façon d’apprendre les patterns en les expliquant aux autres.</p>
+      <p class="lead">Les fiches de ce site ont été écrites, codées et relues par les étudiantes et étudiants de la promo ${site.promo} de ${schoolName(ctx)}. Une façon d’apprendre les patterns en les expliquant aux autres.</p>
       <dl class="stats">
         <div class="stat stat--dark"><dt>fiches publiées</dt><dd>${published}</dd></div>
         <div class="stat"><dt>auteurs et autrices</dt><dd>${authors.length}</dd></div>

@@ -1,6 +1,7 @@
 import { html, attr, type SafeHtml } from './html.ts';
 import type { RenderContext } from './context.ts';
 import { SOCIAL_IMAGE } from '../config.ts';
+import { schoolName } from './components.ts';
 
 export type Section = 'tableau' | 'grille' | 'auteurs' | 'recherche';
 
@@ -107,7 +108,7 @@ ${page.main}
 </main>
 <footer class="site-footer">
   <div class="container site-footer__inner">
-    ${page.footer ?? html`<p>Fiches écrites par la promo ${site.promo} · ${site.school}</p>`}
+    ${page.footer ?? html`<p>Fiches écrites par la promo ${site.promo} · ${schoolName(ctx)}</p>`}
     ${ecoindexBadge(ctx)}
     <p><a href="${ctx.url('auteurs/')}">À propos</a> · Contenu sous licence <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></p>
   </div>

@@ -1,6 +1,7 @@
 # Réglages éditoriaux du site. Les fiches citées ici doivent exister dans content/patterns/.
 title: Gang of Coda
 school: Coda Dijon
+school_url: "https://www.coda.school/"
 promo: "2028"
 description: >-
   Les 22 design patterns du Gang of Four expliqués par les étudiantes et étudiants de Coda Dijon :

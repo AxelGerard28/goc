@@ -9,6 +9,8 @@ import { reportIssues } from './yaml-issues.ts';
 const siteSchema = z.strictObject({
   title: z.string().min(1),
   school: z.string().min(1),
+  /** Site de l'école : chaque mention de son nom devient un lien. */
+  school_url: z.url({ error: 'school_url doit être une URL' }).optional(),
   promo: z.coerce.string().min(1),
   description: z.string().min(1),
   /** Adresse publique du site, avec le / final : sert aux URL absolues (Open Graph, lien canonique). */

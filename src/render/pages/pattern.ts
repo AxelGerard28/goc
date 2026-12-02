@@ -4,7 +4,7 @@ import type { RenderContext } from '../context.ts';
 import type { Pattern } from '../../content/catalogue.ts';
 import type { RenderedMarkdown, TocEntry } from '../../markdown/pipeline.ts';
 import { FAMILY_LABELS } from '../../content/schema.ts';
-import { avatar, familyClass, formatDate, pad, symbolChip, SCOPE_LABELS, authorList } from '../components.ts';
+import { avatar, familyClass, formatDate, pad, symbolChip, SCOPE_LABELS, authorList, schoolName } from '../components.ts';
 
 function intentHtml(p: Pattern): SafeHtml {
   if (!p.intent_highlight) return html`${p.intent}`;
@@ -103,7 +103,7 @@ export function renderPattern(ctx: RenderContext, p: Pattern, body: RenderedMark
   </div>
 </div>`;
 
-  const footer = html`<p>Fiche rédigée par ${authors.length ? authorList(ctx, authors) : 'la promo'} · ${ctx.site.school}</p>`;
+  const footer = html`<p>Fiche rédigée par ${authors.length ? authorList(ctx, authors) : 'la promo'} · ${schoolName(ctx)}</p>`;
 
   const banner = p.status === 'draft'
     ? html`<p class="draft-banner" role="note">Brouillon : cette fiche n’est visible qu’en développement et ne sera pas publiée.</p>`

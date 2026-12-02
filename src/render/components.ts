@@ -11,6 +11,12 @@ export const SCOPE_LABELS: Record<Scope, string> = { class: 'classe', object: 'o
 export const pad = (n: number) => String(n).padStart(2, '0');
 
 /** "2026-11-30" → "30/11/2026" (format de la maquette). */
+/** Nom de l'école, avec un lien vers son site s'il est renseigné. */
+export function schoolName(ctx: RenderContext): SafeHtml | string {
+  const { school, school_url } = ctx.site;
+  return school_url ? html`<a href="${school_url}">${school}</a>` : school;
+}
+
 export function formatDate(iso: string): string {
   const [y, m, d] = iso.split('-');
   return `${d}/${m}/${y}`;
