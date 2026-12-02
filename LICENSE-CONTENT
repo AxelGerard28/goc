@@ -1,0 +1,36 @@
+Contenu de Gang of Coda : Creative Commons Attribution - Partage dans les
+Mêmes Conditions 4.0 International (CC BY-SA 4.0)
+=========================================================================
+
+Copyright (c) 2026 Les contributeur·rices de Gang of Coda
+(chaque fiche indique ses auteur·rices dans le champ `authors` de son front matter)
+
+S'applique à : tout le dossier content/ (fiches, référentiel des auteur·rices,
+réglages éditoriaux, photos) et aux pages du site générées à partir de ce contenu.
+
+Vous êtes autorisé·e à :
+  - Partager : copier et redistribuer le contenu, sur tout support et dans tout format ;
+  - Adapter : remixer, transformer et créer à partir du contenu,
+pour toute utilisation, y compris commerciale.
+
+Selon les conditions suivantes :
+  - Attribution : vous devez créditer les auteur·rices de la fiche et
+    « Gang of Coda », intégrer un lien vers la licence et indiquer si des
+    modifications ont été effectuées ;
+  - Partage dans les mêmes conditions : si vous modifiez le contenu, vous
+    devez diffuser votre version sous la même licence (CC BY-SA 4.0) ;
+  - Pas de restrictions complémentaires : vous ne pouvez pas appliquer de
+    conditions légales ou de mesures techniques qui empêcheraient les autres
+    de faire ce que la licence autorise.
+
+Ce résumé ne remplace pas le texte juridique officiel, qui seul fait foi :
+https://creativecommons.org/licenses/by-sa/4.0/legalcode.fr
+
+Contributions : en proposant une fiche ou une modification de content/,
+vous acceptez qu'elle soit diffusée sous cette licence (voir CONTRIBUTING.md).
+
+Crédits et sources : la classification des patterns est issue de
+« Design Patterns » (Gamma, Helm, Johnson, Vlissides, 1994) et la forme des
+fiches est inspirée de refactoring.guru. Les textes et exemples des fiches sont
+des créations originales des contributeur·rices : ne copiez pas de contenu de
+ces sources, reformulez et citez-les.

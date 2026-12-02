@@ -1,0 +1,40 @@
+# Réglages éditoriaux du site. Les fiches citées ici doivent exister dans content/patterns/.
+title: Gang of Coda
+school: Coda Dijon
+promo: "2028"
+description: >-
+  Les 22 design patterns du Gang of Four expliqués par les étudiantes et étudiants de Coda Dijon :
+  problème, solution, diagramme UML et code en TypeScript, Java, C# et Python.
+
+# Adresse publique du site, avec le / final (balises Open Graph, lien canonique).
+# ⚠ À vérifier : déduite du modèle de Codemon (coda-dijon.github.io/<dépôt>/).
+url: "https://coda-dijon.github.io/goc/"
+
+# URL du dépôt GitHub (ex. https://github.com/<organisation>/<depot>).
+# Laissez vide tant que le dépôt n'existe pas : le bloc « Proposer une contribution » est alors masqué.
+repository: ""
+
+# Bloc « Par où commencer » de l'accueil.
+start_path:
+  - { id: strategy, hint: remplacer un switch }
+  - { id: observer, hint: découpler par événements }
+  - { id: decorator, hint: composer des comportements }
+  - { id: factory-method, hint: isoler la création }
+
+# Bloc « Pattern de la semaine » de l'accueil.
+featured:
+  id: observer
+  summary: >-
+    Un objet publie ses changements, d'autres s'y abonnent sans que l'émetteur ne les connaisse.
+    C'est le cœur des événements du DOM, des stores front et des messages entre services.
+
+mentors:
+  - name: "[Prénom Nom]"
+    role: "[Rôle, ex. Responsable pédagogique, Coda Dijon]"
+
+# Badge EcoIndex du pied de page.
+#   url   : page de résultat de la mesure (⚠ à remplacer par l'URL de votre mesure sur ecoindex.fr)
+#   grade : note affichée, de A à G (npm run audit signale si elle est meilleure que la mesure locale)
+ecoindex:
+  url: "https://www.ecoindex.fr/"
+  grade: B

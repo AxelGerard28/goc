@@ -1,0 +1,44 @@
+{
+  "name": "gang-of-coda",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Générateur statique de la base de connaissances Design Patterns « Gang of Coda »",
+  "license": "(MIT AND CC-BY-SA-4.0)",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "NODE_ENV=production node src/build.ts",
+    "build:dev": "node src/build.ts",
+    "dev": "node --watch-path=src --watch-preserve-output src/dev.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check-links": "node scripts/check-links.ts",
+    "audit": "node scripts/audit.ts",
+    "new-pattern": "node src/new-pattern.ts",
+    "social-preview": "node scripts/social-preview.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^24.19.4",
+    "hast-util-to-string": "^3.0.1",
+    "mermaid-isomorphic": "^3.1.0",
+    "pagefind": "^1.6.0",
+    "playwright": "^1.65.2",
+    "rehype-stringify": "^10.0.1",
+    "remark-directive": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "sharp": "^0.35.6",
+    "shiki": "^4.6.0",
+    "typescript": "^7.0.2",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}

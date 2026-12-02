@@ -1,0 +1,212 @@
+import { createHash } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { promisify } from 'node:util';
+import { loadConfig, urlFor, type BuildConfig } from './config.ts';
+import { Diagnostics, formatDiagnostic } from './errors.ts';
+import { loadAuthors } from './content/authors.ts';
+import { buildCatalogue } from './content/catalogue.ts';
+import { loadPatterns } from './content/load-patterns.ts';
+import { checkSiteReferences, loadSite } from './content/site.ts';
+import { createCodeHighlighter, type CodeHighlighter } from './markdown/highlight.ts';
+import { createMermaidRenderer, type DiagramRenderer } from './markdown/mermaid.ts';
+import { createMarkdownRenderer, type RenderedMarkdown } from './markdown/pipeline.ts';
+import { optimizePhoto, type ResponsiveImage } from './images.ts';
+import type { Assets, RenderContext } from './render/context.ts';
+import { renderHome } from './render/pages/home.ts';
+import { renderGof } from './render/pages/gof.ts';
+import { renderPattern } from './render/pages/pattern.ts';
+import { renderAuthors } from './render/pages/authors.ts';
+import { renderNotFound, renderSearch } from './render/pages/misc.ts';
+
+const run = promisify(execFile);
+
+/** Services coûteux à créer, réutilisés d'un build à l'autre par le serveur de dev. */
+export interface BuildServices {
+  highlighter: CodeHighlighter;
+  mermaid: DiagramRenderer;
+}
+
+export interface BuildResult {
+  ok: boolean;
+  diag: Diagnostics;
+  pages: number;
+  durationMs: number;
+}
+
+export async function createServices(config: BuildConfig): Promise<BuildServices> {
+  const fontCss = join(config.cacheDir, 'mermaid-fonts.css');
+  await mkdir(config.cacheDir, { recursive: true });
+  await writeFile(
+    fontCss,
+    ['space-grotesk-latin', 'dm-sans-latin']
+      .map((f, i) => `@font-face{font-family:'${i === 0 ? 'Space Grotesk' : 'DM Sans'}';font-weight:300 700;src:url('${join(config.publicDir, 'fonts', `${f}.woff2`)}') format('woff2')}`)
+      .join('\n'),
+  );
+  return {
+    highlighter: await createCodeHighlighter(),
+    mermaid: createMermaidRenderer({ cacheDir: config.cacheDir, fontCss }),
+  };
+}
+
+const hash = (content: string | Buffer) => createHash('sha256').update(content).digest('hex').slice(0, 10);
+
+/** Minification légère et sans dépendance : commentaires et espaces superflus. */
+export function minifyCss(css: string): string {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{}:;,>])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+}
+
+async function writeAsset(outDir: string, name: string, ext: string, content: string): Promise<string> {
+  const path = `assets/${name}.${hash(content)}.${ext}`;
+  await writeFile(join(outDir, path), content);
+  return path;
+}
+
+async function buildAssets(config: BuildConfig): Promise<Assets> {
+  await mkdir(join(config.outDir, 'assets'), { recursive: true });
+  const css = minifyCss(await readFile(join(config.rootDir, 'src/styles/site.css'), 'utf8'));
+
+  // Scripts navigateur compilés par TypeScript 7 (tsc natif), sans bundler.
+  const tsc = join(config.rootDir, 'node_modules/.bin/tsc');
+  await run(tsc, ['-p', join(config.rootDir, 'tsconfig.client.json')], { cwd: config.rootDir });
+  const compiled = join(config.cacheDir, 'client');
+  const script = async (name: 'code-tabs' | 'family-filter' | 'search') =>
+    writeAsset(config.outDir, name, 'js', await readFile(join(compiled, `${name}.js`), 'utf8'));
+
+  return {
+    css: await writeAsset(config.outDir, 'site', 'css', css),
+    fonts: ['fonts/space-grotesk-latin.woff2', 'fonts/dm-sans-latin.woff2'],
+    scripts: {
+      'code-tabs': await script('code-tabs'),
+      'family-filter': await script('family-filter'),
+      search: await script('search'),
+    },
+  };
+}
+
+async function writePage(outDir: string, path: string, content: string): Promise<void> {
+  const file = path.endsWith('.html') ? join(outDir, path) : join(outDir, path, 'index.html');
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, content);
+}
+
+async function indexSearch(config: BuildConfig, diag: Diagnostics): Promise<void> {
+  const pagefind = await import('pagefind');
+  const { index, errors } = await pagefind.createIndex({ forceLanguage: 'fr' });
+  if (!index) {
+    diag.error(`index de recherche : ${errors.join(', ')}`);
+    return;
+  }
+  const added = await index.addDirectory({ path: config.outDir });
+  if (added.errors.length) diag.error(`index de recherche : ${added.errors.join(', ')}`);
+  await index.writeFiles({ outputPath: join(config.outDir, 'pagefind') });
+  await pagefind.close();
+}
+
+/** Construit le site complet dans config.outDir. N'écrit rien si le contenu contient des erreurs. */
+export async function build(config: BuildConfig, services?: BuildServices): Promise<BuildResult> {
+  const started = performance.now();
+  const diag = new Diagnostics();
+  const own = services ?? (await createServices(config));
+  const { contentDir } = config;
+
+  try {
+    // 1. Contenu : lecture et validation de tout, avant d'écrire quoi que ce soit.
+    const siteFile = join(contentDir, 'site.yaml');
+    const [site, authors, sources] = await Promise.all([
+      loadSite(siteFile, diag),
+      loadAuthors(join(contentDir, 'authors.yaml'), diag),
+      loadPatterns(join(contentDir, 'patterns'), diag),
+    ]);
+    const catalogue = buildCatalogue(sources, authors, config.mode, diag);
+    if (site) checkSiteReferences(site, catalogue, siteFile, diag);
+
+    const url = (path = '') => urlFor(config.basePath, path);
+    const patternHref = (p: { visible: boolean; path: string }) => (p.visible ? url(p.path) : undefined);
+
+    // 2. Markdown → HTML (coloration et diagrammes au build).
+    const markdown = createMarkdownRenderer({
+      highlighter: own.highlighter,
+      mermaid: own.mermaid,
+      resolveLink: (target) => {
+        const p = catalogue.findByName(target);
+        if (!p) return undefined;
+        const href = patternHref(p);
+        return href ? { href, label: p.name } : { label: p.name, unpublished: true };
+      },
+    });
+    const bodies = new Map<string, RenderedMarkdown>();
+    await Promise.all(
+      catalogue.visible.map(async (p) => {
+        bodies.set(p.id, await markdown.render(p.body, { file: p.file, firstLine: p.bodyStartLine }, diag));
+      }),
+    );
+
+    if (diag.hasErrors || !site) return { ok: false, diag, pages: 0, durationMs: performance.now() - started };
+
+    // 3. Sortie : on repart d'un dossier propre.
+    await rm(config.outDir, { recursive: true, force: true });
+    await mkdir(config.outDir, { recursive: true });
+    await cp(config.publicDir, config.outDir, { recursive: true });
+    const assets = await buildAssets(config);
+
+    const photos = new Map<string, ResponsiveImage>();
+    await Promise.all(
+      authors
+        .filter((a) => a.photo)
+        .map(async (a) => {
+          const img = await optimizePhoto(join(contentDir, 'authors', 'photos', a.photo!), config.outDir, a.id, diag);
+          if (img) photos.set(a.id, img);
+        }),
+    );
+
+    const ctx: RenderContext = { site: site.config, catalogue, basePath: config.basePath, mode: config.mode, assets, photos, url, patternHref };
+    const pages: [string, string][] = [
+      ['', renderHome(ctx)],
+      ['grille-gof/', renderGof(ctx)],
+      ['auteurs/', renderAuthors(ctx)],
+      ['recherche/', renderSearch(ctx)],
+      ['404.html', renderNotFound(ctx)],
+      ...catalogue.visible.map((p): [string, string] => [p.path, renderPattern(ctx, p, bodies.get(p.id)!)]),
+    ];
+    await Promise.all(pages.map(([path, content]) => writePage(config.outDir, path, content)));
+
+    // 4. Index de recherche statique (Pagefind).
+    await indexSearch(config, diag);
+
+    return { ok: !diag.hasErrors, diag, pages: pages.length, durationMs: performance.now() - started };
+  } catch (e) {
+    diag.add(e);
+    return { ok: false, diag, pages: 0, durationMs: performance.now() - started };
+  } finally {
+    if (!services) await own.mermaid.close();
+  }
+}
+
+export function report(result: BuildResult, config: BuildConfig): void {
+  for (const w of result.diag.warnings) console.warn(formatDiagnostic('avertissement', w));
+  for (const e of result.diag.errors) console.error(formatDiagnostic('erreur', e));
+  if (result.ok) {
+    console.log(`✔ ${result.pages} pages générées dans ${config.outDir} en ${Math.round(result.durationMs)} ms (${config.mode}, base ${config.basePath})`);
+  } else {
+    console.error(`✖ build en échec : ${result.diag.errors.length} erreur(s)`);
+  }
+}
+
+if (import.meta.main) {
+  const config = loadConfig();
+  const result = await build(config);
+  report(result, config);
+  process.exitCode = result.ok ? 0 : 1;
+}
+
+export async function listHtmlFiles(dir: string): Promise<string[]> {
+  const entries = await readdir(dir, { recursive: true, withFileTypes: true });
+  return entries.filter((e) => e.isFile() && e.name.endsWith('.html')).map((e) => join(e.parentPath, e.name));
+}

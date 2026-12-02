@@ -1,0 +1,18 @@
+{
+  // Petits scripts navigateur (amélioration progressive), compilés par tsc 7 au build.
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "types": [],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "rootDir": "src/client",
+    "outDir": "node_modules/.cache/goc/client",
+    "removeComments": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/client/**/*.ts"]
+}
