@@ -34,6 +34,18 @@ test('le build de production produit un site statique, sans les brouillons', { t
   await assert.rejects(access(join(r.out, 'patterns', 'observer', 'index.html')));
 });
 
+test('le build produit le whitepaper PDF et le propose au téléchargement', { timeout: 120_000 }, async () => {
+  const r = await buildWith(async () => {});
+  assert.equal(r.code, 0, r.output);
+  const pdf = await readFile(join(r.out, 'gang-of-coda-whitepaper-design-patterns.pdf'));
+  assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
+  const raw = pdf.toString('latin1');
+  assert.match(raw, /\/Outlines/, 'signets du PDF');
+  assert.match(raw, /\/Dest/, 'liens internes du PDF');
+  const home = await readFile(join(r.out, 'index.html'), 'utf8');
+  assert.match(home, /href="\/gang-of-coda-whitepaper-design-patterns\.pdf" type="application\/pdf" download>[^<]*<span class="nowrap">\(PDF, \d+ Ko\)/);
+});
+
 test('un YAML invalide fait échouer le build (code ≠ 0) en citant fichier et ligne', { timeout: 120_000 }, async () => {
   const r = await buildWith((dir) => edit(strategy(dir), 'aliases: [Policy]', 'aliases: [Policy'));
   assert.notEqual(r.code, 0);

@@ -17,7 +17,7 @@ npm run dev                  # http://localhost:4321 : brouillons visibles, rech
 
 | Commande | Rôle |
 |---|---|
-| `npm run build` | génère le site de production dans `dist/` (fiches publiées seulement). Code de sortie ≠ 0 à la moindre erreur |
+| `npm run build` | génère le site de production dans `dist/` (fiches publiées seulement), avec le whitepaper PDF. Code de sortie ≠ 0 à la moindre erreur |
 | `npm run build:dev` | idem avec les brouillons |
 | `npm run dev` | serveur local, reconstruit à chaque modification de `content/` ou `public/` |
 | `npm run typecheck` | vérification des types avec `tsc` 7 |
@@ -28,6 +28,8 @@ npm run dev                  # http://localhost:4321 : brouillons visibles, rech
 | `npm run social-preview` | régénère `public/social-preview.png` (1280×640, README et balises Open Graph / Twitter) à partir du site construit : lancer `npm run build` avant |
 
 Variables : `BASE_PATH=/depot/` (site servi dans un sous-dossier, ex. GitHub Pages), `OUT_DIR`, `CONTENT_DIR`, `PORT`.
+
+**Whitepaper PDF** : chaque build imprime aussi toutes les fiches du build dans `dist/gang-of-coda-whitepaper-design-patterns.pdf` (couverture, sommaire cliquable, liens internes entre fiches, signets, PDF balisé), proposé en téléchargement dans le pied de page et sur l'accueil. Gabarit : `src/render/pages/white-paper.ts`, impression par Chromium : `src/pdf.ts`.
 
 Pour écrire une fiche : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -43,7 +45,7 @@ src/
   render/                gabarits HTML (tag html`` qui échappe par défaut) et pages
   client/                3 petits scripts d'amélioration progressive, compilés par tsc 7
   styles/site.css        une seule feuille de styles
-  build.ts  dev.ts  server.ts  images.ts  new-pattern.ts
+  build.ts  dev.ts  server.ts  images.ts  pdf.ts  new-pattern.ts
 scripts/                 check-links, audit (axe + EcoIndex)
 test/                    tests node:test
 ```

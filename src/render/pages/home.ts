@@ -1,5 +1,5 @@
 import { html } from '../html.ts';
-import { layout } from '../layout.ts';
+import { layout, whitePaperLink } from '../layout.ts';
 import type { RenderContext } from '../context.ts';
 import { FAMILIES, FAMILY_LABELS } from '../../content/schema.ts';
 import { familyClass, pad, pill, patternLink, authorList } from '../components.ts';
@@ -79,6 +79,16 @@ export function renderHome(ctx: RenderContext): string {
     </section>`
       : ''}
   </div>
+
+  ${ctx.whitePaper
+    ? html`<section class="cta" aria-labelledby="whitepaper">
+    <div>
+      <h2 id="whitepaper" class="card__title">Le whitepaper des design patterns</h2>
+      <p>Toutes les fiches publiées dans un seul PDF : sommaire cliquable, liens entre les fiches, diagrammes et code.</p>
+    </div>
+    ${whitePaperLink(ctx, 'button button--lime', 'Télécharger le whitepaper')}
+  </section>`
+    : ''}
 
   <p class="credit">Avec toute notre gratitude à <a href="https://refactoring.guru/fr/design-patterns">refactoring.guru</a>, qui a rendu ces patterns accessibles à tous.</p>
 </div>`;

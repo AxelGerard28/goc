@@ -19,6 +19,8 @@ import { renderGof } from './render/pages/gof.ts';
 import { renderPattern } from './render/pages/pattern.ts';
 import { renderAuthors } from './render/pages/authors.ts';
 import { renderNotFound, renderSearch } from './render/pages/misc.ts';
+import { formatSize, renderWhitePaper, WHITE_PAPER } from './render/pages/white-paper.ts';
+import { createPdfRenderer, type PdfRenderer } from './pdf.ts';
 
 const run = promisify(execFile);
 
@@ -26,6 +28,7 @@ const run = promisify(execFile);
 export interface BuildServices {
   highlighter: CodeHighlighter;
   mermaid: DiagramRenderer;
+  pdf: PdfRenderer;
 }
 
 export interface BuildResult {
@@ -47,6 +50,7 @@ export async function createServices(config: BuildConfig): Promise<BuildServices
   return {
     highlighter: await createCodeHighlighter(),
     mermaid: createMermaidRenderer({ cacheDir: config.cacheDir, fontCss }),
+    pdf: createPdfRenderer(),
   };
 }
 
@@ -166,7 +170,18 @@ export async function build(config: BuildConfig, services?: BuildServices): Prom
         }),
     );
 
-    const ctx: RenderContext = { site: site.config, catalogue, basePath: config.basePath, mode: config.mode, assets, photos, url, patternHref };
+    const base: RenderContext = { site: site.config, catalogue, basePath: config.basePath, mode: config.mode, assets, photos, url, patternHref };
+
+    // 4. Whitepaper PDF : toutes les fiches du build, avec sommaire et liens internes.
+    const pdf = await own.pdf.render({
+      root: config.outDir,
+      basePath: config.basePath,
+      html: renderWhitePaper(base, bodies, { date: new Date().toISOString().slice(0, 10) }),
+      footer: `${site.config.title} · ${WHITE_PAPER.title}`,
+    });
+    await writeFile(join(config.outDir, WHITE_PAPER.path), pdf);
+    const ctx: RenderContext = { ...base, whitePaper: { path: WHITE_PAPER.path, size: formatSize(pdf.length) } };
+
     const pages: [string, string][] = [
       ['', renderHome(ctx)],
       ['grille-gof/', renderGof(ctx)],
@@ -177,7 +192,7 @@ export async function build(config: BuildConfig, services?: BuildServices): Prom
     ];
     await Promise.all(pages.map(([path, content]) => writePage(config.outDir, path, content)));
 
-    // 4. Index de recherche statique (Pagefind).
+    // 5. Index de recherche statique (Pagefind).
     await indexSearch(config, diag);
 
     return { ok: !diag.hasErrors, diag, pages: pages.length, durationMs: performance.now() - started };
@@ -185,7 +200,7 @@ export async function build(config: BuildConfig, services?: BuildServices): Prom
     diag.add(e);
     return { ok: false, diag, pages: 0, durationMs: performance.now() - started };
   } finally {
-    if (!services) await own.mermaid.close();
+    if (!services) await Promise.all([own.mermaid.close(), own.pdf.close()]);
   }
 }
 

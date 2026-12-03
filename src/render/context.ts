@@ -20,4 +20,6 @@ export interface RenderContext {
   url(path?: string): string;
   /** Lien vers une fiche s'il existe une page dans ce build. */
   patternHref(p: Pattern): string | undefined;
+  /** Whitepaper PDF généré pendant ce build (chemin relatif et poids affiché). */
+  whitePaper?: { path: string; size: string } | undefined;
 }
